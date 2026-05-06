@@ -751,13 +751,22 @@ impl Game {
         let (vx, vy, vw, vh) = self.compute_viewport();
         // OpenGL viewport origin is bottom-left; convert from our top-left vy.
         let gl_y = screen_height() - vy - vh;
+        // `screen_*` returns CSS pixels but glViewport takes framebuffer
+        // pixels. Without this scale, on any DPR>1 display the GL viewport
+        // is a fraction of the canvas and the game renders into a corner.
+        let dpi = miniquad::window::dpi_scale();
         Camera2D {
             target: vec2(SCREEN_W / 2.0, SCREEN_H / 2.0),
             zoom: vec2(2.0 / SCREEN_W, 2.0 / SCREEN_H),
             offset: vec2(0.0, 0.0),
             rotation: 0.0,
             render_target: None,
-            viewport: Some((vx as i32, gl_y as i32, vw as i32, vh as i32)),
+            viewport: Some((
+                (vx * dpi) as i32,
+                (gl_y * dpi) as i32,
+                (vw * dpi) as i32,
+                (vh * dpi) as i32,
+            )),
         }
     }
 
